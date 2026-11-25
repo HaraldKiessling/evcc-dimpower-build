@@ -1,0 +1,12 @@
+name: "evcc dimpower (Testbuild)"
+version: "0.0.1"
+slug: "evcc_dimpower_build"
+description: "Inoffizieller evcc-Testbuild (PR 36466) fuer §14a-LPC-Tests"
+arch:
+  - aarch64
+startup: application
+boot: manual
+map:
+  - addon_config:rw
+options: {}
+schema: {}

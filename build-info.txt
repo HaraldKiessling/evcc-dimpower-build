@@ -1,0 +1,6 @@
+source=pr
+pr=36466
+sha=592d178790f822f258f5271e98a8c4068775dba5
+title=Dimming: address review feedback
+binary_size=82706592
+built_at=2026-11-22T23:13:25Z

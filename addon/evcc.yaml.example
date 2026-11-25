@@ -1,0 +1,46 @@
+# Beispielkonfiguration für das Add-on. Kopieren nach "evcc.yaml" und anpassen.
+# Secrets (SKI, Sponsortoken, Fahrzeug-Zugang) NICHT hier committen.
+
+log: info
+
+network:
+  schema: http
+  port: 7070
+
+site:
+  title: "Testanlage"
+
+interval: 30s
+
+# §14a-Empfangsweg: die Steuerbox bzw. der Simulator ist die EG.
+# Ohne passende SKI bleibt hems inaktiv.
+# hems:
+#   type: eebus
+#   ski: "<SKI der Steuerbox/des Simulators>"
+#   failsafeconsumptionactivepowerlimit: 7560
+#   failsafedurationminimum: 2h
+
+meters:
+  - name: "Netzzaehler"
+    type: template
+    template: kostal-ksem
+    usage: grid
+    host: "192.168.0.31"
+    port: 502
+    id: 71
+    modbus: tcpip
+
+chargers:
+  - name: "WP"
+    type: template
+    template: eebus-ohpcf-wolfvaillant
+    ski: "<SKI der Waermepumpe>"
+    dimpower: 4200
+    reboost: 10m
+
+# Der Loadpoint referenziert den Charger nur; gedimmt wird ueber hems (LPC).
+loadpoints:
+  - title: "WP"
+    charger: "WP"
+    mode: "off"
+    phases: 1
