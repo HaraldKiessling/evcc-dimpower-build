@@ -1,5 +1,7 @@
 # evcc-dimpower-build — §14a/LPC-Testbuild (inoffiziell)
 
+> ⚠️ **DEPRECATED (2026-11-29):** Die §14a-Dimmung („configurable residual power per device“, PR [#36466](https://github.com/evcc-io/evcc/pull/36466)) wurde am 29.11.2026 in evcc ‘master’ gemergt. Dieser Eigenbau ist obsolet, sobald der erste offizielle evcc-Release mit dem Feature erscheint. Bis dahin nur als Übergang für ha1; keine Weiterentwicklung.
+
 Öffentliches, unverändertes Binary eines **offenen evcc-Pull-Requests** für die
 §14a-Dimmung mit konfigurierbarer Restleistung je Gerät. Kein offizieller
 evcc-Release, kein Supportfall für evcc, kein Produktiv-Nachweis.
