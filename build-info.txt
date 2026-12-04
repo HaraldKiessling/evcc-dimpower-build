@@ -1,6 +1,6 @@
-source=pr
-pr=36466
-sha=592d178790f822f258f5271e98a8c4068775dba5
-title=Dimming: address review feedback
-binary_size=82706592
-built_at=2026-11-22T23:13:25Z
+source=master
+sha=5f2d082a3f7123ef017e58cf326994cdcfe0a0c0
+short_sha=5f2d082
+includes=#27842 (circuit template:static) + #36466 (dimming residual power per device)
+binary_size=TBD
+built_at=TBD

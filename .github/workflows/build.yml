@@ -1,0 +1,88 @@
+name: evcc eigenbuild (linux/arm64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      evcc_ref:
+        description: "evcc commit SHA or ref to build (default: pinned master with #27842 + #36466)"
+        required: false
+        default: "5f2d082a3f7123ef017e58cf326994cdcfe0a0c0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build linux/arm64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout build repo
+        uses: actions/checkout@v4
+
+      - name: Checkout evcc upstream
+        uses: actions/checkout@v4
+        with:
+          repository: evcc-io/evcc
+          ref: ${{ github.event.inputs.evcc_ref }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: evcc
+
+      - name: Set up buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build evcc binary (linux/arm64)
+        run: |
+          docker buildx build \
+            --platform linux/arm64 \
+            --target builder \
+            --provenance=false \
+            --output type=local,dest=out \
+            ./evcc
+
+      - name: Verify binary
+        run: |
+          ls -la out/build/
+          test -x out/build/evcc || { echo "evcc binary missing"; exit 1; }
+          file out/build/evcc || true
+          cp out/build/evcc ./evcc
+          chmod +x ./evcc
+
+      - name: Generate artifacts
+        run: |
+          REF="${{ github.event.inputs.evcc_ref }}"
+          SHORT_SHA=$(echo "$REF" | cut -c1-7)
+          SIZE=$(stat -c%s ./evcc)
+          BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          sha256sum ./evcc > evcc.sha256
+          {
+            echo "source=master"
+            echo "sha=${REF}"
+            echo "short_sha=${SHORT_SHA}"
+            echo "includes=#27842 (circuit template:static) + #36466 (dimming residual power per device)"
+            echo "binary_size=${SIZE}"
+            echo "built_at=${BUILT_AT}"
+          } > build-info.txt
+          echo "TAG=v0.321.0-eigenbuild-master-${SHORT_SHA}" >> "$GITHUB_ENV"
+          echo "SHA256=$(cat evcc.sha256)" >> "$GITHUB_ENV"
+          echo "SIZE=${SIZE}" >> "$GITHUB_ENV"
+          cat build-info.txt
+          cat evcc.sha256
+
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$TAG"
+          NOTES="evcc Eigenbau aus Upstream-master (Commit ${{ github.event.inputs.evcc_ref }}), linux/arm64. Enthaelt #27842 (Circuit template:static) und #36466 (§14a-Dimmung residual power per device). Inoffiziell, keine Garantie."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists; uploading assets"
+            gh release upload "$TAG" ./evcc ./evcc.sha256 ./build-info.txt ./LICENSE ./NOTICE.md --clobber
+          else
+            gh release create "$TAG" \
+              --title "evcc eigenbuild $TAG" \
+              --notes "$NOTES" \
+              ./evcc ./evcc.sha256 ./build-info.txt ./LICENSE ./NOTICE.md
+          fi
+          gh release view "$TAG" --json tagName,url,assets --jq '{tag: .tagName, url: .url, assets: [.assets[].name]}'

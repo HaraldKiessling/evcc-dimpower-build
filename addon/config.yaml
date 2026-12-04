@@ -1,7 +1,7 @@
-name: "evcc dimpower (Testbuild)"
-version: "0.0.1"
+name: "evcc eigenbuild (master)"
+version: "0.0.2"
 slug: "evcc_dimpower_build"
-description: "Inoffizieller evcc-Testbuild (PR 36466) fuer §14a-LPC-Tests"
+description: "Inoffizieller evcc-Eigenbau aus Upstream-master (Circuit template:static + §14a-Dimmung residual power per device) fuer LPC-Tests"
 arch:
   - aarch64
 startup: application
