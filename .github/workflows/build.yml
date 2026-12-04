@@ -27,7 +27,7 @@ jobs:
           ref: ${{ github.event.inputs.evcc_ref }}
           fetch-depth: 0
           persist-credentials: false
-          path: evcc
+          path: evcc-src
 
       - name: Set up buildx
         uses: docker/setup-buildx-action@v3
@@ -39,7 +39,7 @@ jobs:
             --target builder \
             --provenance=false \
             --output type=local,dest=out \
-            ./evcc
+            ./evcc-src
 
       - name: Verify binary
         run: |
