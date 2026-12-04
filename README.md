@@ -40,7 +40,7 @@ sha256sum -c evcc.sha256
 | Enthaltene PRs | #27842 (Circuit `template: static`), #36466 (§14a-Dimmung) |
 | Gebaut | GitHub Actions, dieses Repo (siehe `build-info.txt`) |
 | Ziel | `linux/arm64` (Raspberry Pi / HAOS aarch64) |
-| SHA256 | siehe `evcc.sha256` |
+| SHA256 | `35721e863f47cb15644e597115356d4a7c92e45d204d2d4dfb3cf42993d6ae7d` |
 
 Der Build läuft über den Workflow [`.github/workflows/build.yml`](.github/workflows/build.yml)
 in diesem Repository: evcc-`master` wird mit der eigenen Docker-Buildkette von evcc

@@ -2,5 +2,5 @@ source=master
 sha=5f2d082a3f7123ef017e58cf326994cdcfe0a0c0
 short_sha=5f2d082
 includes=#27842 (circuit template:static) + #36466 (dimming residual power per device)
-binary_size=TBD
-built_at=TBD
+binary_size=83820704
+built_at=2026-12-04T16:27:14Z
