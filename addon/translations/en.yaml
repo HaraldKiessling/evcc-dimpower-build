@@ -1,0 +1,20 @@
+configuration:
+  sqlite_file:
+    name: "Database (sqlite_file)"
+    description: >
+      Path of the evcc database. /data/* is the internal add-on storage,
+      /config/* maps to /addon_configs/<slug>/ (reachable via Samba/SSH).
+  config_file:
+    name: "Config file (config_file)"
+    description: >
+      Optional. If the file does not exist, evcc starts without evcc.yaml and
+      is configured entirely through the web UI (stored in the database).
+  OPTIMIZER_URI:
+    name: "Optimizer API (OPTIMIZER_URI)"
+    description: "Optional. URL of the evopt optimizer, e.g. http://localhost:7050."
+  SEMP_BASE_URL:
+    name: "SHM discovery URL (SEMP_BASE_URL)"
+    description: "Optional. URL through which the SMA Home Manager reaches evcc."
+  EVCC_REMOTE_ACCESS:
+    name: "Remote access (EVCC_REMOTE_ACCESS)"
+    description: "Optional, same as in the official evcc add-on."
