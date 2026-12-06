@@ -1,0 +1,87 @@
+From ca432e21610d5ad5eb4077a5b8d1ab50c04219d2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 23:15:15 +0000
+Subject: [PATCH] HEMS (EEBus): require failsafe limit and running context for
+ offline start
+
+---
+ hems/eebus/eebus.go      | 12 ++++++------
+ hems/eebus/eebus_test.go | 33 ++++++++++++++++++++++++++-------
+ 2 files changed, 32 insertions(+), 13 deletions(-)
+
+diff --git a/hems/eebus/eebus.go b/hems/eebus/eebus.go
+index 351a33a474..08e16c967b 100644
+--- a/hems/eebus/eebus.go
++++ b/hems/eebus/eebus.go
+@@ -151,12 +151,12 @@ func NewEEBus(ctx context.Context, ski string, limits Limits, passthrough func(b
+ 	}
+ 
+ 	if err := c.Wait(ctx); err != nil {
+-		if !energyGuardOffline(err) {
++		if !c.startWithoutEnergyGuard(ctx, err) {
+ 			inst.ReleaseDevice(ski, c)
+ 			return nil, err
+ 		}
+ 
+-		// LPC-901: init applies the failsafe limits without the Energy Guard, failing would stop the site
++		// failing here would stop the site, init applies the failsafe limits until the Energy Guard connects
+ 		c.log.WARN.Println("energy guard not connected- starting with failsafe limits")
+ 	}
+ 
+@@ -197,10 +197,10 @@ func NewEEBus(ctx context.Context, ski string, limits Limits, passthrough func(b
+ 	return c, nil
+ }
+ 
+-// energyGuardOffline reports whether the Energy Guard did not connect in time, which
+-// leaves the CS operational in "init" instead of failing the HEMS
+-func energyGuardOffline(err error) bool {
+-	return errors.Is(err, api.ErrTimeout)
++// startWithoutEnergyGuard reports whether the HEMS can start in "init" after the Energy Guard
++// did not connect in time, which requires a failsafe consumption limit and a running context
++func (c *EEBus) startWithoutEnergyGuard(ctx context.Context, err error) bool {
++	return errors.Is(err, api.ErrTimeout) && ctx.Err() == nil && c.failsafeConsumptionLimit > 0
+ }
+ 
+ func (c *EEBus) SetUpdated(f func()) {
+diff --git a/hems/eebus/eebus_test.go b/hems/eebus/eebus_test.go
+index 788ff63799..f52df076c4 100644
+--- a/hems/eebus/eebus_test.go
++++ b/hems/eebus/eebus_test.go
+@@ -537,11 +537,30 @@ func TestRunAborts(t *testing.T) {
+ 	}
+ }
+ 
+-// TestEnergyGuardOffline covers LPC-901: an Energy Guard that does not connect in time
+-// leaves the CS operational, a cancelled start does not.
+-func TestEnergyGuardOffline(t *testing.T) {
+-	assert.True(t, energyGuardOffline(api.ErrTimeout))
+-	assert.True(t, energyGuardOffline(fmt.Errorf("wait: %w", api.ErrTimeout)))
+-	assert.False(t, energyGuardOffline(context.Canceled))
+-	assert.False(t, energyGuardOffline(nil))
++// TestStartWithoutEnergyGuard verifies that only a timeout with a failsafe consumption limit
++// on a running context lets the HEMS start without the Energy Guard
++func TestStartWithoutEnergyGuard(t *testing.T) {
++	cancelled, cancel := context.WithCancel(context.Background())
++	cancel()
++
++	tests := []struct {
++		name     string
++		ctx      context.Context
++		failsafe float64
++		err      error
++		expected bool
++	}{
++		{"timeout", context.Background(), testFailsafeConsumption, api.ErrTimeout, true},
++		{"wrapped timeout", context.Background(), testFailsafeConsumption, fmt.Errorf("wait: %w", api.ErrTimeout), true},
++		{"cancelled", cancelled, testFailsafeConsumption, context.Canceled, false},
++		{"timeout on cancelled context", cancelled, testFailsafeConsumption, api.ErrTimeout, false},
++		{"timeout without failsafe limit", context.Background(), 0, api.ErrTimeout, false},
++	}
++
++	for _, tc := range tests {
++		t.Run(tc.name, func(t *testing.T) {
++			c := &EEBus{failsafeConsumptionLimit: tc.failsafe}
++			assert.Equal(t, tc.expected, c.startWithoutEnergyGuard(tc.ctx, tc.err))
++		})
++	}
+ }
