@@ -1,0 +1,61 @@
+name: EEBus Controlbox-Simulator
+
+# Baut den Controlbox-Simulator aus enbility/eebus-go (examples/controlbox) als
+# statisches Linux-Binary fuer aarch64 und amd64 und haengt beide an das Release
+# "controlbox". Der Simulator spielt die FNN-Steuerbox (Energy Guard, LPC/LPP)
+# fuer Tests der evcc-EEBus-HEMS auf ha3.
+
+on:
+  workflow_dispatch:
+    inputs:
+      eebus_ref:
+        description: "eebus-go branch, tag or commit (default: dev)"
+        required: false
+        default: "dev"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/controlbox.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout eebus-go
+        uses: actions/checkout@v4
+        with:
+          repository: enbility/eebus-go
+          ref: ${{ inputs.eebus_ref || 'dev' }}
+          path: eebus-go
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: eebus-go/go.mod
+
+      - name: Build
+        working-directory: eebus-go
+        run: |
+          mkdir -p ../dist
+          for arch in arm64 amd64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags "-s -w" \
+              -o ../dist/controlbox-linux-$arch ./examples/controlbox
+          done
+          echo "EEBUS_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          ls -l ../dist
+
+      - name: Publish release "controlbox"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Controlbox-Simulator aus enbility/eebus-go @ ${EEBUS_SHA}. Anleitung: testing/eebus-controlbox.md"
+          if gh release view controlbox >/dev/null 2>&1; then
+            gh release upload controlbox dist/* --clobber
+            gh release edit controlbox --notes "$notes"
+          else
+            gh release create controlbox dist/* --title "EEBus Controlbox-Simulator" --notes "$notes" --prerelease
+          fi
