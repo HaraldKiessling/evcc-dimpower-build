@@ -2,7 +2,9 @@
 
 Inoffizieller evcc-Build aus dem **neuesten Upstream-`master`**, mit der
 kompletten evcc-Weboberfläche. Enthält u. a. Circuit `template: static`
-(#27842) und die §14a-Dimmung mit Restleistung je Gerät (#36466).
+(#27842), die §14a-Dimmung mit Restleistung je Gerät (#36466) und den
+noch nicht gemergten Fix evcc-io/evcc#36961 (EEBus-HEMS startet ohne
+Steuerbox mit den Failsafe-Grenzen statt mit FATAL).
 **Kein** offizieller evcc-Release, kein evcc-Support.
 
 ## Oberfläche
