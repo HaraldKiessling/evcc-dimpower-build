@@ -60,12 +60,25 @@ gebaut, **ohne lokale Patches** am Quelltext.
 - **kein offizieller evcc-Release** (kein evcc-Support)
 - **kein Nachweis der §14a-Konformität** (4,2 kW / 7,56 kW, Wallbox, Failsafe)
 
-## Installation (HAOS, lokales Add-on)
+## Home-Assistant-Add-on (mit Oberfläche)
 
-1. `addon/` auf das HAOS-Gerät kopieren, z. B. nach `/addons/evcc-dimpower/`
-   (SSH-Add-on). Das Binary `evcc` aus dem Release dorthin legen.
-2. `addon/evcc.yaml.example` nach `addon/evcc.yaml` kopieren und anpassen.
-   Für die 17-kW-Lastbegrenzung einen statischen Stromkreis anlegen:
+Dieses Repository ist zugleich ein **Home-Assistant-Add-on-Repository**. Das
+Add-on enthält das komplette evcc (Weboberfläche + Binary) aus dem
+**neuesten Upstream-`master`**, als fertiges Image für `aarch64` und `amd64`
+(`ghcr.io/haraldkiessling/evcc-dimpower-build-addon`). Auf dem Gerät wird
+nichts kompiliert.
+
+Installation:
+
+1. Home Assistant → **Einstellungen → Add-ons → Add-on-Store** → Menü (⋮) →
+   **Repositories** → `https://github.com/HaraldKiessling/evcc-dimpower-build`
+   hinzufügen.
+2. Add-on **„evcc Eigenbau (master)"** installieren und starten.
+3. Oberfläche: Seitenleiste **evcc** (Ingress) oder `http://<host>:7070`.
+4. Konfiguration über die Oberfläche, oder optional `evcc.yaml` nach
+   `/addon_configs/<slug>/evcc.yaml` legen (Vorlage:
+   [`addon/evcc.yaml.example`](addon/evcc.yaml.example)). Für die
+   17-kW-Lastbegrenzung einen statischen Stromkreis anlegen:
    ```yaml
    circuits:
      - name: "Hausanschluss"
@@ -73,9 +86,21 @@ gebaut, **ohne lokale Patches** am Quelltext.
        template: static
        maxpower: 17000
    ```
-3. Add-on-Store neu laden, Add-on installieren, starten.
-4. Prüfen: `http://<host>:7070/api/state` → `circuits`, `hems.dimmed`,
+5. Prüfen: `http://<host>:7070/api/state` → `circuits`, `hems.dimmed`,
    `loadpoints[].dimmed`.
+
+Neuer Build: Actions → **„Home Assistant Add-on (evcc master)"** → *Run
+workflow* (Standard: `master`, also der neueste Stand). Der Workflow
+prüft, dass #27842 und #36466 enthalten sind, wendet optionale Zusatz-Patches
+aus [`patches/`](patches/README.md) an, schiebt das Image nach GHCR und setzt
+die Add-on-Version hoch. Home Assistant zeigt danach ein Update an.
+
+Einmalig nach dem ersten Build: das GHCR-Paket
+`evcc-dimpower-build-addon` muss **öffentlich** sein (GitHub → Profil →
+Packages → Paket → *Package settings* → *Change visibility* → Public), sonst
+kann Home Assistant das Image nicht laden.
+
+Mehr: [`addon/DOCS.md`](addon/DOCS.md).
 
 ## Reproduzieren
 

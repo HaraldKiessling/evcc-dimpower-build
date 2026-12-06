@@ -1,12 +1,69 @@
-name: "evcc eigenbuild (master)"
+# Home Assistant Add-on: evcc Eigenbau aus Upstream-master.
+# Das Image wird vom Workflow .github/workflows/addon.yml gebaut und nach GHCR
+# geschoben; "version" wird dabei automatisch hochgezaehlt und muss einem
+# vorhandenen Image-Tag entsprechen. Nicht von Hand aendern.
+name: "evcc Eigenbau (master)"
 version: "0.0.2"
 slug: "evcc_dimpower_build"
-description: "Inoffizieller evcc-Eigenbau aus Upstream-master (Circuit template:static + §14a-Dimmung residual power per device) fuer LPC-Tests"
+description: "Inoffizieller evcc-Eigenbau aus Upstream-master mit Weboberflaeche (inkl. Circuit template:static und §14a-Dimmung je Geraet)"
+url: "https://github.com/HaraldKiessling/evcc-dimpower-build"
+stage: experimental
+
 arch:
   - aarch64
-startup: application
+  - amd64
+
+image: "ghcr.io/haraldkiessling/evcc-dimpower-build-addon"
+
 boot: manual
+startup: application
+init: false
+watchdog: "http://[HOST]:[PORT:7070]"
+
+# Oberflaeche: in der HA-Seitenleiste (Ingress) und direkt auf Port 7070
+ingress: true
+ingress_port: 7070
+panel_icon: "mdi:ev-station"
+panel_title: "evcc"
+panel_admin: false
+webui: "http://[HOST]:[PORT:7070]/"
+
+# EEBus/mDNS/SMA brauchen das Host-Netz (wie das offizielle evcc-Add-on)
+host_network: true
+uart: true
+homeassistant_api: true
+
 map:
-  - addon_config:rw
-options: {}
-schema: {}
+  - type: addon_config
+    read_only: false
+  - type: homeassistant_config
+    read_only: false
+
+ports:
+  4712/tcp: 4712
+  5200/tcp: 5200
+  5201/tcp: 5201
+  5353/udp: 5353
+  7090/udp: 7090
+  8887/tcp: 8887
+  8899/udp: 8899
+  9522/udp: 9522
+ports_description:
+  4712/tcp: "EEBus"
+  5200/tcp: "Modbus Proxy"
+  5201/tcp: "Modbus Proxy (multi port)"
+  5353/udp: "Multicast DNS (mDNS)"
+  7090/udp: "KEBA"
+  8887/tcp: "OCPP WebSocket"
+  8899/udp: "Modbus UDP"
+  9522/udp: "SMA Speedwire Multicast"
+
+options:
+  sqlite_file: /data/evcc.db
+  config_file: /config/evcc.yaml
+schema:
+  sqlite_file: str
+  config_file: str?
+  OPTIMIZER_URI: url?
+  SEMP_BASE_URL: url?
+  EVCC_REMOTE_ACCESS: str?

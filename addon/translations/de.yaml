@@ -1,0 +1,23 @@
+configuration:
+  sqlite_file:
+    name: "Datenbank (sqlite_file)"
+    description: >
+      Pfad der evcc-Datenbank. /data/* ist der interne Add-on-Speicher,
+      /config/* ist der Ordner /addon_configs/<slug>/ (per Samba/SSH erreichbar).
+      Eine bestehende evcc.db (z. B. mit EEBus-Identitaet) dorthin kopieren
+      und hier /config/evcc.db eintragen.
+  config_file:
+    name: "Konfigurationsdatei (config_file)"
+    description: >
+      Optional. Fehlt die Datei, startet evcc ohne evcc.yaml und wird komplett
+      ueber die Weboberflaeche konfiguriert (Einstellungen werden in der
+      Datenbank gespeichert).
+  OPTIMIZER_URI:
+    name: "Optimizer-API (OPTIMIZER_URI)"
+    description: "Optional. URL des evopt-Optimizers, z. B. http://localhost:7050."
+  SEMP_BASE_URL:
+    name: "SHM-Discovery-URL (SEMP_BASE_URL)"
+    description: "Optional. URL, unter der der SMA Home Manager evcc erreicht, z. B. http://<ip>:7070."
+  EVCC_REMOTE_ACCESS:
+    name: "Fernzugriff (EVCC_REMOTE_ACCESS)"
+    description: "Optional, wie im offiziellen evcc-Add-on."
