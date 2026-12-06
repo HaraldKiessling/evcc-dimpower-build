@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.320.0.87.6
+
+- evcc Upstream `6a07ce4` ([Commit](https://github.com/evcc-io/evcc/commit/6a07ce41df798aa23df7ec4410d4f5f10daf175e))
+- enthält #27842 (Circuit template:static) und #36466 (§14a-Dimmung je Gerät)
+- Zusatz-Patches: 010-eebus-start-offline.patch
+- gebaut 2026-12-06T17:13:34Z
+
 ## 0.320.0.83.2
 
 - evcc Upstream `8b3a618` ([Commit](https://github.com/evcc-io/evcc/commit/8b3a61881f53f43f0460f3f837214eca277bd3de))

@@ -1,6 +1,6 @@
 source=evcc-io/evcc master
-sha=8b3a61881f53f43f0460f3f837214eca277bd3de
-image=ghcr.io/haraldkiessling/evcc-dimpower-build-addon:0.320.0.83.2
+sha=6a07ce41df798aa23df7ec4410d4f5f10daf175e
+image=ghcr.io/haraldkiessling/evcc-dimpower-build-addon:0.320.0.87.6
 platforms=linux/amd64,linux/arm64
-patches= keine
-built_at=2026-12-06T13:51:42Z
+patches= 010-eebus-start-offline.patch
+built_at=2026-12-06T17:13:34Z
