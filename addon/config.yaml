@@ -3,7 +3,7 @@
 # geschoben; "version" wird dabei automatisch hochgezaehlt und muss einem
 # vorhandenen Image-Tag entsprechen. Nicht von Hand aendern.
 name: "evcc Eigenbau (master)"
-version: "0.320.0.87.6"
+version: "0.320.0.91.8"
 slug: "evcc_dimpower_build"
 description: "Inoffizieller evcc-Eigenbau aus Upstream-master mit Weboberflaeche (inkl. Circuit template:static und §14a-Dimmung je Geraet)"
 url: "https://github.com/HaraldKiessling/evcc-dimpower-build"
