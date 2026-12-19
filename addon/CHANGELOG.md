@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.321.0.43.12
+
+- evcc Upstream `2bc3e2a` ([Commit](https://github.com/evcc-io/evcc/commit/2bc3e2aa4ab96364b6fdd9437204402c002f5c3b))
+- enthält #27842 (Circuit template:static) und #36466 (§14a-Dimmung je Gerät)
+- Zusatz-Patches: keine
+- gebaut 2026-12-19T05:44:02Z
+
 ## 0.320.0.115.11
 
 - evcc Upstream `75c361b` ([Commit](https://github.com/evcc-io/evcc/commit/75c361b671111de932f802fc4e9951bd036eb940))
