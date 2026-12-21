@@ -1,6 +1,6 @@
-source=evcc-io/evcc 2bc3e2aa4ab96364b6fdd9437204402c002f5c3b
-sha=2bc3e2aa4ab96364b6fdd9437204402c002f5c3b
-image=ghcr.io/haraldkiessling/evcc-dimpower-build-addon:0.321.0.43.12
+source=HaraldKiessling/evcc 59a922c165c6bbeb6e9d71b3d0f748882754ea3a
+sha=59a922c165c6bbeb6e9d71b3d0f748882754ea3a
+image=ghcr.io/haraldkiessling/evcc-dimpower-build-addon:0.321.0.98.15
 platforms=linux/amd64,linux/arm64
 patches= keine
-built_at=2026-12-19T05:44:02Z
+built_at=2026-12-21T08:32:33Z
