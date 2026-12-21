@@ -15,6 +15,10 @@ on:
         description: "evcc branch, tag or commit SHA (default: master = neuester Stand)"
         required: false
         default: "master"
+      evcc_repo:
+        description: "evcc-Repository (default evcc-io/evcc; z. B. HaraldKiessling/evcc fuer Fork-Staende)"
+        required: false
+        default: "evcc-io/evcc"
   push:
     branches: [main]
     paths:
@@ -54,7 +58,7 @@ jobs:
       - name: Checkout evcc upstream
         uses: actions/checkout@v4
         with:
-          repository: evcc-io/evcc
+          repository: ${{ github.event.inputs.evcc_repo || 'evcc-io/evcc' }}
           ref: ${{ github.event.inputs.evcc_ref || 'master' }}
           fetch-depth: 0
           persist-credentials: false
@@ -63,6 +67,8 @@ jobs:
       - name: Resolve version and check required PRs
         working-directory: evcc-src
         run: |
+          # Fork-Staende: Release-Tags fuer die Versionsnummer von upstream holen
+          git fetch --quiet --tags https://github.com/evcc-io/evcc.git
           SHA=$(git rev-parse HEAD)
           SHORT_SHA=$(git rev-parse --short=7 HEAD)
           BASE_TAG=$(git describe --tags --abbrev=0)
@@ -138,7 +144,7 @@ jobs:
           BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           sed -i "s/^version: .*/version: \"${VERSION}\"/" addon/config.yaml
           {
-            echo "source=evcc-io/evcc ${{ github.event.inputs.evcc_ref || 'master' }}"
+            echo "source=${{ github.event.inputs.evcc_repo || 'evcc-io/evcc' }} ${{ github.event.inputs.evcc_ref || 'master' }}"
             echo "sha=${EVCC_SHA}"
             echo "image=${IMAGE}:${VERSION}"
             echo "platforms=linux/amd64,linux/arm64"
@@ -150,7 +156,7 @@ jobs:
             echo
             echo "## ${VERSION}"
             echo
-            echo "- evcc Upstream \`${EVCC_SHORT_SHA}\` ([Commit](https://github.com/evcc-io/evcc/commit/${EVCC_SHA}))"
+            echo "- evcc Upstream \`${EVCC_SHORT_SHA}\` ([Commit](https://github.com/${{ github.event.inputs.evcc_repo || 'evcc-io/evcc' }}/commit/${EVCC_SHA}))"
             echo "- enthält #27842 (Circuit template:static) und #36466 (§14a-Dimmung je Gerät)"
             echo "- Zusatz-Patches:${PATCHES}"
             echo "- gebaut ${BUILT_AT}"
